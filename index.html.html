@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M.N Store | زي أمازون</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:sans-serif;background:#e3e6e6}
+.top{background:#131921;color:#fff;padding:12px 15px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+.logo{font-size:22px;font-weight:900}.logo span{color:#ff9900}
+.search{flex:1;display:flex;background:#fff;border-radius:6px;overflow:hidden;min-width:200px}
+.search input{flex:1;border:0;padding:12px;outline:none}.search button{background:#febd69;border:0;padding:0 18px;font-weight:800;cursor:pointer}
+.cartBtn{background:#131921;color:#fff;border:1px solid #fff;padding:10px 14px;border-radius:6px;cursor:pointer}
+.nav{background:#232f3e;color:#fff;padding:10px 15px;display:flex;gap:15px;overflow:auto;white-space:nowrap}
+.nav span{cursor:pointer}.nav span:hover{color:#ff9900}
+.hero{background:linear-gradient(90deg,#ff9900,#ffcc00);padding:30px 20px;text-align:center}
+.hero img{width:100px;height:100px;object-fit:cover;border-radius:50%;border:4px solid #fff}
+.wrap{max-width:1200px;margin:auto;padding:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:15px}
+.card{background:#fff;border-radius:10px;padding:12px}
+.card img{width:100%;height:180px;object-fit:cover;border-radius:8px}
+.stars{color:#ffa41c}.price{color:#b12704;font-size:22px;font-weight:800}.old{color:#565959;text-decoration:line-through;font-size:14px}
+.add{background:#ffd814;border:0;padding:10px;width:100%;border-radius:20px;font-weight:800;cursor:pointer;margin-top:8px}
+.buy{background:#ffa41c;border:0;padding:10px;width:100%;border-radius:20px;font-weight:800;cursor:pointer;margin-top:6px}
+.pay{background:#fff;padding:16px;border-radius:10px;margin-top:15px}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #ccc}
+.admin{background:#fff;padding:16px;border-radius:10px;margin-top:15px;display:none}
+.del{background:#e00;color:#fff}
+.cartBox{background:#fff;padding:16px;border-radius:10px;position:fixed;left:10px;right:10px;top:70px;max-width:500px;margin:auto;display:none;z-index:20;box-shadow:0 10px 40px rgba(0,0,0,.3);max-height:80vh;overflow:auto}
+footer{background:#131921;color:#fff;text-align:center;padding:20px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="top">
+<div class="logo">M.N <span>Store</span></div>
+<div class="search"><input id="searchInput" placeholder="دور على منتج... موبايل، سماعة، ساعة" oninput="render()"><button onclick="render()">بحث</button></div>
+<button class="cartBtn" onclick="toggleCart()">🛒 السلة (<span id="cartCount">0</span>)</button>
+<button class="cartBtn" onclick="document.getElementById('adminSec').scrollIntoView()">⚙️ المشرف</button>
+</div>
+<div class="nav"><span onclick="setCat('الكل')">الكل</span><span onclick="setCat('موبايلات')">📱 موبايلات</span><span onclick="setCat('سماعات')">🎧 سماعات</span><span onclick="setCat('ساعات')">⌚ ساعات</span><span onclick="setCat('اكسسوارات')">💼 اكسسوارات</span><span onclick="setCat('ملابس')">👕 ملابس</span><span>📞 خدمة عملاء: 01066398003</span></div>
+
+<div class="hero"><img src="my-photo.jpg"><h2 style="margin:8px 0">أهلا بيك في متجر محمد ناصر</h2><p>شحن سريع • دفع فودافون كاش وانستا باي • ضمان</p><a href="https://wa.me/201066398003" target="_blank" style="background:#000;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">💬 كلم خدمة العملاء</a></div>
+
+<div class="wrap">
+<div class="pay"><b>💳 الدفع:</b> فودافون كاش <b>01095566278</b> <button onclick="copy('01095566278')">نسخ</button> | انستا باي <b>01271432999</b> <button onclick="copy('01271432999')">نسخ</button> | بعد التحويل ابعت سكرين على واتساب 01066398003</div>
+<h2>🔥 عروض اليوم</h2>
+<div id="products" class="grid"></div>
+<p id="empty">لسه مفيش منتجات، ضيف من لوحة المشرف تحت.</p>
+
+<div id="adminSec" style="background:#fff;padding:16px;border-radius:10px;margin-top:20px">
+<h3>⚙️ لوحة المشرف - انت بس</h3><p>كلمة السر: <b>admin123</b></p>
+<input type="password" id="pass" placeholder="كلمة السر"><button onclick="login()" style="background:#ffd814">دخول</button>
+<div id="adminBox" class="admin">
+<input id="pname" placeholder="اسم المنتج - مثال: سماعة بلوتوث">
+<input id="pprice" type="number" placeholder="السعر">
+<input id="pold" type="number" placeholder="السعر القديم قبل الخصم (اختياري)">
+<select id="pcat"><option>موبايلات</option><option>سماعات</option><option>ساعات</option><option>اكسسوارات</option><option>ملابس</option></select>
+<input id="pimg" placeholder="لينك صورة المنتج">
+<textarea id="pdesc" placeholder="وصف المنتج"></textarea>
+<button onclick="addProduct()" style="background:#ff9900">➕ اضافة منتج</button>
+</div></div>
+</div>
+
+<div id="cartBox" class="cartBox"><h3>🛒 سلتك</h3><div id="cartItems"></div><h3 id="total"></h3><button onclick="checkout()" style="background:#25D366;width:100%;padding:14px;border-radius:10px;font-weight:800">✅ اكمال الطلب واتساب</button><button onclick="toggleCart()" style="background:#eee;width:100%;margin-top:8px;padding:10px;border-radius:10px">اقفل</button></div>
+<footer>© 2026 M.N Store - محمد ناصر | خدمة عملاء 01066398003</footer>
+
+<script>
+let products=JSON.parse(localStorage.getItem('mnProducts')||'[]');
+if(products.length==0){products=[
+{name:'سماعة بلوتوث برو',price:450,old:750,cat:'سماعات',img:'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600',desc:'صوت نقي وبطارية 30 ساعة',stars:5},
+{name:'ساعة ذكية X8',price:1200,old:1800,cat:'ساعات',img:'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600',desc:'شاشة كبيرة وقياس نبض',stars:4},
+{name:'جراب موبايل فاخر',price:150,old:250,cat:'اكسسوارات',img:'https://images.unsplash.com/photo-1601593346740-925612772716?w=600',desc:'خامة جلد ضد الصدمات',stars:4}
+];localStorage.setItem('mnProducts',JSON.stringify(products));}
+let cart=JSON.parse(localStorage.getItem('mnCart')||'[]');let curCat='الكل';let isAdmin=false;
+function copy(t){navigator.clipboard.writeText(t);alert('اتنسخ ✅')}
+function setCat(c){curCat=c;render()}
+function render(){
+let q=document.getElementById('searchInput').value.toLowerCase();
+let box=document.getElementById('products');
+let list=products.filter(p=>(curCat=='الكل'||p.cat==curCat)&&(p.name+p.desc).toLowerCase().includes(q));
+document.getElementById('empty').style.display=list.length?'none':'block';
+box.innerHTML=list.map((p,idx)=>{
+let realIdx=products.indexOf(p);
+return `<div class="card"><img src="${p.img}"><div style="color:#007185">${p.cat}</div><h3>${p.name}</h3><div class="stars">${'⭐'.repeat(p.stars||5)} (120)</div><p>${p.desc}</p><div><span class="price">${p.price} جنيه</span> <span class="old">${p.old||''} </span></div><button class="add" onclick="addToCart(${realIdx})">🛒 اضافة للسلة</button><button class="buy" onclick="buyNow(${realIdx})">اشتري الآن</button>${isAdmin?`<button class="del" style="width:100%;padding:8px;border-radius:8px;border:0;margin-top:6px" onclick="delP(${realIdx})">حذف</button>`:''}</div>`}).join('');
+document.getElementById('cartCount').innerText=cart.length;
+}
+function addToCart(i){cart.push(products[i]);localStorage.setItem('mnCart',JSON.stringify(cart));render();renderCart();alert('اتضاف للسلة ✅')}
+function buyNow(i){cart=[products[i]];localStorage.setItem('mnCart',JSON.stringify(cart));checkout()}
+function toggleCart(){let b=document.getElementById('cartBox');b.style.display=b.style.display=='block'?'none':'block';renderCart()}
+function renderCart(){
+let box=document.getElementById('cartItems');let total=cart.reduce((s,p)=>s+Number(p.price),0);
+box.innerHTML=cart.map((p,i)=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:8px 0">${p.name} - ${p.price}ج <button onclick="removeCart(${i})">❌</button></div>`).join('')||'السلة فاضية';
+document.getElementById('total').innerText='الاجمالي: '+total+' جنيه';}
+function removeCart(i){cart.splice(i,1);localStorage.setItem('mnCart',JSON.stringify(cart));render();renderCart()}
+function checkout(){
+if(!cart.length) return alert('السلة فاضية');
+let msg='اهلا عايز اطلب من M.N Store:\n'+cart.map(p=>'- '+p.name+' : '+p.price+' جنيه').join('\n')+'\nالاجمالي: '+cart.reduce((s,p)=>s+Number(p.price),0)+' جنيه\nالدفع: فودافون كاش 01095566278 / انستا باي 01271432999';
+window.open('https://wa.me/201066398003?text='+encodeURIComponent(msg),'_blank');}
+function login(){if(document.getElementById('pass').value=='admin123'){isAdmin=true;document.getElementById('adminBox').style.display='block';render();alert('اهلا يا مدير ✅')}else alert('غلط')}
+function addProduct(){let name=document.getElementById('pname').value,price=document.getElementById('pprice').value,old=document.getElementById('pold').value,cat=document.getElementById('pcat').value,img=document.getElementById('pimg').value,desc=document.getElementById('pdesc').value;if(!name||!price)return alert('اكتب الاسم والسعر');products.push({name,price:Number(price),old:Number(old)||'',cat,img:img||'my-photo.jpg',desc,stars:5});localStorage.setItem('mnProducts',JSON.stringify(products));render();alert('تم ✅')}
+function delP(i){if(confirm('تحذف؟')){products.splice(i,1);localStorage.setItem('mnProducts',JSON.stringify(products));render()}}
+render();renderCart();
+</script>
+</body>
+</html>
